@@ -1,0 +1,2397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pattern Nexus - Pattern Card Service Request</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #c0392b;
+            --primary-dark: #a2352b;
+            --secondary: #2c3e50;
+            --accent: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --error: #e74c3c;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #2d3748;
+            --text-light: #718096;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* App Layout */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Enhanced Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow-xl);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+        }
+
+        .app-logo:hover {
+            transform: translateY(-2px);
+        }
+
+        .app-logo i {
+            font-size: 2rem;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        .app-logo h1 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .app-logo .tagline {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        /* Enhanced Navigation */
+        .nav-menu {
+            display: flex;
+            gap: 1.5rem;
+            margin-left: 2rem;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            min-width: 280px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-xl);
+            padding: 0.75rem 0;
+            display: none;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nav-item:hover .dropdown-menu {
+            display: block;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1.25rem;
+            color: var(--text);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+            transform: translateX(8px);
+        }
+
+        .dropdown-item i {
+            width: 20px;
+            text-align: center;
+            color: var(--primary);
+        }
+
+        /* Main Content */
+        .app-main {
+            flex: 1;
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Enhanced Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 2rem 0;
+            box-shadow: var(--shadow);
+            height: calc(100vh - 80px);
+            position: sticky;
+            top: 80px;
+            overflow-y: auto;
+            transition: var(--transition);
+        }
+
+        .sidebar-section {
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0.75rem 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-item {
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.5rem;
+            color: var(--text);
+            text-decoration: none;
+            transition: var(--transition);
+            border-left: 4px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(192, 57, 43, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .sidebar-link:hover::before {
+            left: 100%;
+        }
+
+        .sidebar-link:hover {
+            background-color: rgba(0, 0, 0, 0.03);
+            color: var(--primary);
+            transform: translateX(8px);
+        }
+
+        .sidebar-link.active {
+            background-color: rgba(192, 57, 43, 0.1);
+            color: var(--primary);
+            border-left-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .sidebar-link i {
+            width: 20px;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        /* Page Content */
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Enhanced Cards */
+        .card {
+            background: var(--surface);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--accent));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-xl);
+            transform: translateY(-4px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-title i {
+            color: var(--primary);
+        }
+
+        /* Pattern Card Specific Styles */
+        .pattern-card-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .pattern-card-header {
+            background: var(--secondary);
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pattern-card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .pattern-card-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .pattern-card-content {
+            padding: 2rem;
+        }
+
+        /* Pattern Card Integration Styles */
+        #spm-wrap {
+            max-width: 100%;
+            margin: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        #spm-wrap[data-theme="bw"]{
+            --sheet-bg:#ffffff; --sheet-fg:#000; --border:#000;
+            --panel-bg:#f5f5f5; --muted-bg:#fafafa; --table-th-bg:#eeeeee;
+            --btn-bg:#2F6FAB; --btn-bg-hover:#1f4c7a; --btn-bg-active:#1a3f65;
+        }
+        #spm-wrap[data-theme="manila"]{
+            --sheet-bg:#f4e7c3; --sheet-fg:#111; --border:#000;
+            --panel-bg:#efe4c9; --muted-bg:#fbf7ee; --table-th-bg:#ece2c7;
+            --btn-bg:#6B5A45; --btn-bg-hover:#5b4c3a; --btn-bg-active:#4a3e2f;
+        }
+        #spm-wrap[data-theme="mint"]{
+            --sheet-bg:#e8f5ee; --sheet-fg:#101418; --border:#0d1b1e;
+            --panel-bg:#def0e7; --muted-bg:#f5fbf8; --table-th-bg:#d6ebe2;
+            --btn-bg:#3A6358; --btn-bg-hover:#31544b; --btn-bg-active:#293f38;
+        }
+        #spm-wrap[data-theme="powder"]{
+            --sheet-bg:#eef4ff; --sheet-fg:#0e141a; --border:#0b1822;
+            --panel-bg:#e6efff; --muted-bg:#f7faff; --table-th-bg:#dfe8fb;
+            --btn-bg:#4A6680; --btn-bg-hover:#3f566b; --btn-bg-active:#334657;
+        }
+        #spm-wrap[data-theme="lilac"]{
+            --sheet-bg:#f3effb; --sheet-fg:#141016; --border:#1b1222;
+            --panel-bg:#ece6f7; --muted-bg:#faf8ff; --table-th-bg:#e6e0f4;
+            --btn-bg:#6E6290; --btn-bg-hover:#5c5278; --btn-bg-active:#4b4361;
+        }
+
+        .spm-sheet {
+            width: 816px;
+            height: 1056px;
+            margin: 0 auto 20px;
+            background: var(--sheet-bg);
+            color: var(--sheet-fg);
+            padding: 10px 20px 16px;
+            box-sizing: border-box;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 15px rgba(0,0,0,.15);
+            overflow: hidden;
+        }
+
+        [contenteditable="true"]{
+            min-height:14px;
+            padding:1px 4px;
+            box-sizing:border-box;
+            line-height:1.2;
+            cursor:text;
+        }
+        .td-edit:focus,.line-area:focus,.input:focus,.fabric-name:focus,.piece-cut-table td[contenteditable="true"]::selection{background:#fff6d8;}
+        .td-edit:focus,.line-area:focus,.input:focus,.fabric-name:focus,.piece-cut-table td[contenteditable="true"]:focus{outline:2px solid #ffcc00;background:#fff6d8;}
+
+        .tooltip{position:absolute;top:5px;right:5px;width:16px;height:16px;background:#000;color:#fff;border-radius:50%;text-align:center;line-height:16px;font-size:12px;cursor:help;z-index:20;}
+        .tooltip-text{visibility:hidden;width:150px;background:#333;color:#fff;text-align:center;padding:5px;border-radius:4px;position:absolute;z-index:1;bottom:125%;left:50%;margin-left:-75px;opacity:0;transition:opacity .2s;font-size:11px;}
+        .tooltip:hover .tooltip-text{visibility:visible;opacity:1;}
+
+        /* ===== One-line top header ===== */
+        .top-header{
+            display:grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items:center;
+            gap:12px;
+            margin-bottom:6px;
+        }
+        .top-left{font-weight:600;font-size:18px;text-align:left;letter-spacing:.25px;}
+        .top-center{ display:flex; justify-content:center; }
+        .company-name{
+            font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+            border-bottom:1px solid var(--border);padding:0 6px;max-width:420px;
+        }
+        .top-right{font-size:12px;font-weight:700;text-align:right;white-space:nowrap;}
+        .top-right .date-val{border-bottom:1px solid var(--border);padding:0 4px;}
+
+        /* ===== Detail header grid ===== */
+        .header-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:4px;border-bottom:2px solid var(--border);margin-bottom:10px;}
+        .header-group{display:flex;flex-direction:column;gap:4px;}
+        .header-field{display:flex;align-items:center;}
+        .header-field .label{font-size:12px;font-weight:bold;white-space:nowrap;margin-right:5px;text-transform:uppercase;}
+        .header-field .input{flex-grow:1;border-bottom:1px solid var(--border);}
+
+        /* ===== Main content ===== */
+        .content-grid{
+            display:grid;grid-template-columns:1fr 1fr;gap:15px;
+            flex:1 1 auto;min-height:0;overflow:hidden;
+        }
+
+        /* ===== Left column (fabrics) ===== */
+        .piece-cut-container{display:flex;flex-direction:column;border:1px solid var(--border);min-height:0;overflow:hidden;background:var(--muted-bg);}
+        .fabricContainer{
+            display:flex;flex-direction:column;gap:8px;padding:8px;
+            min-height:0;flex:1 1 auto;overflow:auto;
+        }
+        .fabric-section{border:1px solid var(--border);flex-shrink:0;background:var(--sheet-bg);contain:content;}
+        .fabric-label{padding:6px 8px;font-weight:bold;background:var(--panel-bg);border-bottom:1px solid var(--border);}
+        .fabric-name{display:inline-block;min-width:120px;border-bottom:1px solid var(--border);padding:1px 4px;}
+        .piece-cut-table{border-collapse:collapse;width:100%;}
+        .piece-cut-table th,.piece-cut-table td{border:1px solid var(--border);padding:var(--row-pad-vert,2px) 3px;vertical-align:middle;font-size:11px;}
+        .piece-cut-table th{font-weight:bold;text-align:center;background:var(--table-th-bg);}
+
+        .piece-num-td{width:7%;text-align:center;}
+        .cut-col,.yield-col{width:12%;text-align:center;}
+
+        /* ===== Table controls – one row, no counters ===== */
+        .table-controls{
+            display:flex;gap:8px;padding:6px 8px;border-top:1px solid var(--border);
+            background:var(--panel-bg);justify-content:space-between;align-items:center;flex-wrap:nowrap;
+        }
+        .table-controls button{
+            border:1px solid var(--border);padding:6px 10px;cursor:pointer;border-radius:4px;font-size:12px;font-weight:bold;color:#fff;white-space:nowrap;flex:1;min-width:0;background:var(--btn-bg);transition:filter .15s, transform .08s, background .15s;
+        }
+        .table-controls button:hover{ filter:brightness(1.05); transform:translateY(-1px); }
+        .table-controls button:active{ filter:none; transform:translateY(0); background:var(--btn-bg-active); }
+        .table-controls button:disabled{opacity:.5;cursor:not-allowed;}
+
+        /* ===== Right column ===== */
+        .right-col{display:flex;flex-direction:column;gap:15px;min-height:0;overflow:hidden;}
+        .sketch-box,.swatch-box,.notes-box{
+            border:1px solid var(--border);box-sizing:border-box;position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--sheet-bg);
+        }
+        .sketch-box,.swatch-box{min-height:150px;resize:vertical;}
+        .notes-box{height:210px;min-height:210px;max-height:210px;flex:0 0 210px;margin-top:auto;resize:none;}
+
+        .section-header{padding:5px;text-align:center;font-weight:bold;background:var(--panel-bg);border-bottom:1px solid var(--border);}
+        .sketch-area{flex:1 1 auto;min-height:100px;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed #aaa;overflow:hidden;}
+        .swatch-area{flex:1 1 auto;min-height:100px;border:1px dashed #aaa;overflow:hidden;}
+        .box-caption{font-size:13px;font-weight:700;color:#444;margin:0;position:absolute;z-index:10;}
+        .sketch-box.has-image .box-caption,.swatch-box.has-image .box-caption{display:none;}
+        .skatch-area img,.sketch-area img{max-width:100%;height:auto;max-height:100%;display:block;}
+        .swatch-images{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:flex-start;padding:10px;overflow:hidden;}
+        .swatch-images img{max-width:120px;height:auto;border:1px solid var(--border);border-radius:4px;}
+
+        .notes-content{flex:1 1 auto;overflow:hidden;padding:8px;}
+        .notes-line-field{display:flex;align-items:flex-start;margin-bottom:4px;}
+        .notes-line-field .label{font-size:13px;font-weight:bold;white-space:nowrap;margin-right:5px;}
+        .notes-line-field .line-area{flex-grow:1;border-bottom:1px solid var(--border);min-height:18px;font-size:13px;}
+
+        /* Hide scrollbars (visual) */
+        .sketch-area::-webkit-scrollbar,.swatch-area::-webkit-scrollbar,.notes-content::-webkit-scrollbar,.swatch-images::-webkit-scrollbar{display:none;}
+
+        /* ===== Actions / Theme picker ===== */
+        #spm-actions{display:flex;gap:15px;justify-content:center;margin:20px auto 0;padding:10px;max-width:816px;background:transparent;border-radius:8px;flex-wrap:wrap;}
+        #spm-actions button{background:var(--btn-bg);color:#fff;border:1px solid var(--border);padding:10px 20px;cursor:pointer;font-size:16px;font-weight:bold;border-radius:8px;transition:background .15s,transform .08s;box-shadow:0 4px 6px rgba(0,0,0,.1);}
+        #spm-actions button:hover{background:var(--btn-bg-hover);transform:translateY(-1px);}
+        #spm-actions button:active{background:var(--btn-bg-active);transform:translateY(0);}
+        .theme-picker{display:flex;align-items:center;gap:10px;margin-right:auto;}
+        .theme-label{font-size:12px;font-weight:800;letter-spacing:.3px;padding:4px 8px;border-radius:6px;border:1px solid #333;}
+        .theme-swatch{width:28px;height:28px;border-radius:6px;border:2px solid #333;cursor:pointer;display:inline-block;box-shadow:0 1px 2px rgba(0,0,0,.15);}
+        .swatch-bw{background:#ffffff;} .swatch-manila{background:#f4e7c3;} .swatch-mint{background:#e8f5ee;} .swatch-powder{background:#eef4ff;} .swatch-lilac{background:#f3effb;}
+        .theme-swatch[aria-current="true"]{outline:3px solid #2F6FAB;outline-offset:2px;}
+
+        /* ===== Preview modal ===== */
+        .print-preview-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1000;justify-content:center;align-items:center;}
+        .print-preview-content{background:#fff;padding:15px;border-radius:4px;max-width:90%;position:relative;width:880px;overflow:hidden;max-height:95vh;display:flex;flex-direction:column;box-sizing:border-box;}
+        .print-preview-close{position:absolute;top:8px;right:12px;background:#2F6FAB;color:#fff;border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px;line-height:28px;}
+        #printPreviewSheetHost{border:1px solid #ccc;padding:15px;background:transparent;transform-origin:top left;flex-shrink:0;box-shadow:0 4px 10px rgba(0,0,0,0.1); overflow:hidden;}
+        .preview-page{width:816px;height:1056px;margin:0 auto 30px;border:1px solid #ddd;box-shadow:0 4px 8px rgba(0,0,0,.06);overflow:hidden;}
+        .print-preview-actions{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-shrink:0;}
+        .print-preview-actions button{background:#2F6FAB;color:#fff;border:none;padding:10px 20px;cursor:pointer;font-size:16px;font-weight:bold;border-radius:8px;transition:background .15s,transform .08s;box-shadow:0 4px 6px rgba(0,0,0,.1);}
+        .print-preview-actions button:hover{background:#1f4c7a;transform:translateY(-1px);}
+        .print-preview-actions button:active{background:#1a3f65;transform:translateY(0);}
+        .preview-hint{ text-align:center;font-size:13px;color:#444;margin-top:6px; }
+
+        /* ===== Preview mode ===== */
+        .preview-mode .table-controls,.preview-mode .tooltip{display:none!important;}
+        .preview-mode [contenteditable="true"]{border:none;outline:none;background:transparent;}
+        .preview-mode,.preview-mode .content-grid,.preview-mode .piece-cut-container,.preview-mode .right-col,.preview-mode .sketch-box,.preview-mode .swatch-box,.preview-mode .notes-box{overflow:hidden;}
+        .preview-mode .sketch-box,.preview-mode .swatch-box{resize:none!important;}
+
+        /* ===== Print ===== */
+        @media print{
+            @page{size:8.5in 11in;margin:0;}
+            html,body{height:auto!important;overflow:visible!important;background:var(--sheet-bg)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+            #spm-wrap{margin:0 auto;max-width:8.5in;background:var(--sheet-bg);}
+            .spm-sheet{width:8.5in!important;height:11in!important;max-width:none!important;margin:0!important;border:none!important;box-shadow:none!important;padding:0!important;}
+            #spm-actions,.print-preview-modal{display:none!important;}
+        }
+
+        /* Responsive adjustments for pattern card */
+        @media (max-width: 900px) {
+            .spm-sheet {
+                padding: 10px;
+                transform: scale(0.9);
+                transform-origin: top center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .spm-sheet {
+                transform: scale(0.8);
+            }
+            
+            #spm-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .theme-picker {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .spm-sheet {
+                transform: scale(0.7);
+            }
+        }
+
+        /* Enhanced Dashboard Styles */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: var(--transition);
+            border: 1px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--primary);
+        }
+
+        .stat-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover .stat-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* Enhanced Buttons */
+        .btn {
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 12px rgba(192, 57, 43, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 20px rgba(192, 57, 43, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary), #1a252f);
+            color: white;
+            box-shadow: 0 4px 12px rgba(44, 62, 80, 0.3);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 6px 20px rgba(44, 62, 80, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--secondary);
+            border: 2px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--secondary);
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #219653;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        /* Authentication Styles */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+            padding: 2rem;
+        }
+
+        .auth-card {
+            background: var(--surface);
+            border-radius: 16px;
+            box-shadow: var(--shadow-xl);
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 420px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+        }
+
+        .auth-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .auth-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            color: var(--secondary);
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .auth-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .auth-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Custom Alert Styles */
+        .custom-alert {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .custom-alert-content {
+            background: #fff9c4;
+            border: 2px solid #f57c00;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+            animation: slideUp 0.4s ease;
+        }
+
+        .custom-alert-message {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #5d4037;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .custom-alert-ok {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .custom-alert-ok:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(192, 57, 43, 0.4);
+        }
+
+        /* App Footer */
+        .app-footer {
+            background: var(--secondary);
+            color: white;
+            padding: 1.5rem 2rem;
+            text-align: center;
+            margin-top: auto;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-content p {
+            margin: 0.25rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Enhanced App Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="app-logo">
+                    <i class="fas fa-ruler-combined floating"></i>
+                    <div>
+                        <h1 class="text-gradient">Pattern Nexus</h1>
+                        <div class="tagline">Your Pattern Workflow, Perfected</div>
+                    </div>
+                </div>
+                
+                <!-- Public Navigation (shown when not logged in) -->
+                <nav class="nav-menu" id="public-nav">
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-page="tools">
+                            <i class="fas fa-tools"></i> Tools
+                        </a>
+                        <div class="dropdown-menu">
+                            <a href="#" class="dropdown-item" data-page="pattern-card-design">
+                                <i class="fas fa-id-card"></i> Pattern Card Design
+                            </a>
+                            <a href="#" class="dropdown-item" data-page="pattern-request">
+                                <i class="fas fa-cut"></i> Pattern Request
+                            </a>
+                            <a href="#" class="dropdown-item" data-page="marker-request">
+                                <i class="fas fa-ruler-combined"></i> Marker Request
+                            </a>
+                            <a href="#" class="dropdown-item" data-page="grading-request">
+                                <i class="fas fa-expand-alt"></i> Grading Request
+                            </a>
+                            <a href="#" class="dropdown-item" data-page="digitizing-request">
+                                <i class="fas fa-laptop-code"></i> Digitizing Request
+                            </a>
+                            <a href="#" class="dropdown-item" data-page="alterations-request">
+                                <i class="fas fa-edit"></i> Alterations Request
+                            </a>
+                            <a href="#" class="dropdown-item" data-page="printing-request">
+                                <i class="fas fa-print"></i> Printing Request
+                            </a>
+                        </div>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-page="pricing">
+                            <i class="fas fa-tag"></i> Pricing
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-page="examples">
+                            <i class="fas fa-images"></i> Examples
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-page="how-it-works">
+                            <i class="fas fa-info-circle"></i> How It Works
+                        </a>
+                    </div>
+                </nav>
+                
+                <!-- Authenticated Navigation (shown when logged in) -->
+                <nav class="nav-menu" id="authenticated-nav" style="display: none;">
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-page="dashboard">
+                            <i class="fas fa-th-large"></i> Dashboard
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-page="fabric-library">
+                            <i class="fas fa-swatchbook"></i> Fabric
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-page="trims-library">
+                            <i class="fas fa-ribbon"></i> Trims
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-page="sketch-library">
+                            <i class="fas fa-pencil-ruler"></i> Sketch
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-page="crm">
+                            <i class="fas fa-address-book"></i> CRM
+                        </a>
+                        <div class="dropdown-menu">
+                            <a href="#" class="dropdown-item" data-page="contacts">
+                                <i class="fas fa-users"></i> Contacts
+                            </a>
+                            <a href="#" class="dropdown-item" data-page="add-contact">
+                                <i class="fas fa-plus"></i> Add New Contact
+                            </a>
+                        </div>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" id="my-profile-link">
+                            <i class="fas fa-user-circle"></i> My Profile
+                            <i class="fas fa-chevron-down" style="font-size: 0.8rem;"></i>
+                        </a>
+                        <div class="dropdown-menu">
+                            <a href="#" class="dropdown-item" data-page="my-profile">
+                                <i class="fas fa-user"></i> My Profile
+                            </a>
+                            <a href="#" class="dropdown-item" data-page="notifications">
+                                <i class="fas fa-bell"></i> Notifications
+                            </a>
+                            <a href="#" class="dropdown-item" data-page="settings">
+                                <i class="fas fa-cog"></i> Settings
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item" id="logout-btn">
+                                <i class="fas fa-sign-out-alt"></i> Log Out
+                            </a>
+                        </div>
+                    </div>
+                </nav>
+                
+                <div class="header-actions" id="public-actions">
+                    <button class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.3);" id="header-login-btn">
+                        <i class="fas fa-sign-in-alt"></i> Log In
+                    </button>
+                    <button class="btn btn-primary" id="header-signup-btn">
+                        <i class="fas fa-user-plus"></i> Sign Up
+                    </button>
+                </div>
+                
+                <div class="header-actions" id="authenticated-actions" style="display: none;">
+                    <button class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.3);">
+                        <i class="fas fa-question-circle"></i> Help
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Enhanced Sidebar for Order Requests (shown when authenticated) -->
+            <aside class="sidebar" id="order-requests-sidebar" style="display: none;">
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title">Order Requests</h3>
+                    <ul class="sidebar-menu">
+                        <li class="sidebar-item">
+                            <a href="#" class="sidebar-link" data-page="pattern-card-design">
+                                <i class="fas fa-id-card"></i> Pattern Card Design
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a href="#" class="sidebar-link" data-page="pattern-request">
+                                <i class="fas fa-cut"></i> Pattern Request
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a href="#" class="sidebar-link" data-page="marker-request">
+                                <i class="fas fa-ruler-combined"></i> Marker Request
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a href="#" class="sidebar-link" data-page="grading-request">
+                                <i class="fas fa-expand-alt"></i> Grading Request
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a href="#" class="sidebar-link" data-page="digitizing-request">
+                                <i class="fas fa-laptop-code"></i> Digitizing Request
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a href="#" class="sidebar-link" data-page="alterations-request">
+                                <i class="fas fa-edit"></i> Alterations Request
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a href="#" class="sidebar-link active" data-page="printing-request">
+                                <i class="fas fa-print"></i> Printing Request
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Authentication Pages -->
+                <div id="login" class="page-content active">
+                    <div class="auth-container">
+                        <div class="auth-card">
+                            <h2 class="auth-title">Log In</h2>
+                            <p class="auth-subtitle">Welcome back to Pattern Nexus</p>
+                            
+                            <form class="auth-form" id="login-form">
+                                <div class="form-group">
+                                    <label class="form-label">Email Address</label>
+                                    <input type="email" class="form-input" id="login-email" placeholder="Enter your email" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Password</label>
+                                    <input type="password" class="form-input" id="login-password" placeholder="Enter your password" required>
+                                    <button type="button" class="password-toggle" id="login-password-toggle">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                
+                                <div class="form-group" style="flex-direction: row; justify-content: space-between; align-items: center;">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <input type="checkbox" id="remember-me">
+                                        <label for="remember-me" style="font-size: 0.85rem;">Remember me</label>
+                                    </div>
+                                    <a href="#" class="auth-link" id="forgot-password-link" style="font-size: 0.85rem;">Forgot password?</a>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                    <i class="fas fa-sign-in-alt"></i> Log In
+                                </button>
+                            </form>
+                            
+                            <div class="auth-footer">
+                                <p>Don't have an account? <a href="#" class="auth-link" id="login-to-signup-link">Sign up now</a></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Page -->
+                <div id="dashboard" class="page-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-th-large"></i> Dashboard Overview
+                            </h2>
+                            <div>
+                                <button class="btn btn-outline btn-sm">
+                                    <i class="fas fa-sync-alt"></i> Refresh
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Stats Grid -->
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background-color: rgba(52, 152, 219, 0.1); color: #3498db;">
+                                    <i class="fas fa-file-contract"></i>
+                                </div>
+                                <div class="stat-value">24</div>
+                                <div class="stat-label">Active Projects</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background-color: rgba(46, 204, 113, 0.1); color: #2ecc71;">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="stat-value">156</div>
+                                <div class="stat-label">Completed Orders</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background-color: rgba(155, 89, 182, 0.1); color: #9b59b6;">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="stat-value">8</div>
+                                <div class="stat-label">Pending Requests</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background-color: rgba(241, 196, 15, 0.1); color: #f1c40f;">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <div class="stat-value">94%</div>
+                                <div class="stat-label">Efficiency Rate</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pattern Card Design Page -->
+                <div id="pattern-card-design" class="page-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-id-card"></i> Pattern Card Design
+                            </h2>
+                            <div>
+                                <button class="btn btn-outline btn-sm" id="back-to-dashboard">
+                                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="pattern-card-container">
+                            <div class="pattern-card-header">
+                                <div class="pattern-card-title">Pattern Card Designer</div>
+                                <div class="pattern-card-actions">
+                                    <button class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.5);">
+                                        <i class="fas fa-save"></i> Save Draft
+                                    </button>
+                                    <button class="btn btn-primary">
+                                        <i class="fas fa-paper-plane"></i> Submit Request
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="pattern-card-content">
+                                <!-- Pattern Card Integration -->
+                                <div id="spm-wrap" data-theme="bw">
+                                    <div id="pages"></div>
+
+                                    <div id="spm-actions">
+                                        <!-- Theme picker -->
+                                        <div class="theme-picker" role="group" aria-label="Paper color theme">
+                                            <span id="paperLabel" class="theme-label">Paper</span>
+                                            <button type="button" class="theme-swatch swatch-bw" data-theme="bw" title="Black &amp; White" aria-label="Black &amp; White" aria-current="true"></button>
+                                            <button type="button" class="theme-swatch swatch-manila" data-theme="manila" title="Manila" aria-label="Manila"></button>
+                                            <button type="button" class="theme-swatch swatch-mint" data-theme="mint" title="Pastel Mint" aria-label="Pastel Mint"></button>
+                                            <button type="button" class="theme-swatch swatch-powder" data-theme="powder" title="Powder Blue" aria-label="Powder Blue"></button>
+                                            <button type="button" class="theme-swatch swatch-lilac" data-theme="lilac" title="Soft Lilac"></button>
+                                        </div>
+
+                                        <button id="btn-preview">Preview PDF</button>
+                                        <button id="btn-pdf">Download as PDF</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Other pages would go here -->
+                <div id="fabric-library" class="page-content">
+                    <!-- Fabric Library content -->
+                </div>
+                
+                <div id="trims-library" class="page-content">
+                    <!-- Trims Library content -->
+                </div>
+                
+                <div id="sketch-library" class="page-content">
+                    <!-- Sketch Library content -->
+                </div>
+                
+                <div id="contacts" class="page-content">
+                    <!-- Contacts content -->
+                </div>
+            </div>
+        </main>
+
+        <!-- App Footer -->
+        <footer class="app-footer">
+            <div class="footer-content">
+                <p>Pattern Nexus - Intelligent Pattern Making Platform &copy; 2023. All rights reserved.</p>
+                <p>Version 2.1.0 | Last updated: October 16, 2023</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Preview Modal -->
+    <div id="printPreviewModal" class="print-preview-modal" aria-modal="true" role="dialog">
+        <div class="print-preview-content" id="previewContent">
+            <button id="printPreviewClose" class="print-preview-close" aria-label="Close preview">×</button>
+            <h3 style="text-align:center;margin:0 0 10px;font-size:16px;">PDF Preview — Pattern Card (Letter Size)</h3>
+            <div id="printPreviewSheetHost"></div>
+            <div class="print-preview-actions">
+                <button id="downloadPDF">Download as PDF</button>
+                <button id="closePreview">Close Preview</button>
+            </div>
+            <p class="preview-hint">Below, choose <b>Close Preview</b> or <b>Download Pattern Card</b>.</p>
+        </div>
+    </div>
+
+    <!-- Custom Alert -->
+    <div id="custom-alert" class="custom-alert" style="display: none;">
+        <div class="custom-alert-content">
+            <div class="custom-alert-message" id="custom-alert-message">Alert message</div>
+            <button class="custom-alert-ok">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // Pattern Card Constants
+        const MAX_ROWS_PER_PAGE = 24;
+        const MAX_FABRICS_PER_PAGE = 4;
+        const DEFAULT_ROWS_PER_FABRIC = 6;
+        const PIECES_LIMIT_ALERT = "Maximum 24 pattern pieces/rows per page reached.";
+        const NOTES_LOCKED_PX = 210;
+        const MIN_BOX_PX = 150, GAP_PX = 15, HEADER_GRID_BOTTOM_MARGIN = 8;
+
+        // Pattern Card Global State
+        let gSketchDataURL = null;
+        let gSwatchDataURLs = [];
+        let gSketchHeight = null;
+        let gSwatchHeight = null;
+        let _mirrorBroadcasting = false;
+
+        // Pattern Card Shortcuts
+        const $  = (sel,root=document)=>root.querySelector(sel);
+        const $$ = (sel,root=document)=>root.querySelectorAll(sel);
+
+        // Pattern Card Pages helpers
+        function allPages(){ return Array.from($$('.spm-sheet', $('#pages'))); }
+        function visiblePages(){ return allPages().filter(p=>p.dataset.hidden!=='1' && p.style.display!=='none'); }
+        function pageCount(){ return allPages().length; }
+        function pageEl(n){ return $(`#page-${n}`); }
+        function fabWrap(n){ return $(`#fabricContainer-${n}`); }
+
+        // Pattern Card Header labels
+        function applyHeaderLabels(){
+            const vis = visiblePages();
+            if (vis.length === 1){
+                const left = $('.top-left', vis[0]);
+                if (left) left.textContent = 'PATTERN CARD';
+            }else{
+                vis.forEach((p,i)=>{
+                    const left = $('.top-left', p);
+                    if (left) left.textContent = `PATTERN CARD ${i+1}`;
+                });
+            }
+        }
+
+        // Pattern Card Page creation
+        function pageHeaderHTML(){
+            return `
+                <div class="top-header">
+                    <div class="top-left">PATTERN CARD</div>
+                    <div class="top-center"><div class="company-name" contenteditable="true">COMPANY NAME</div></div>
+                    <div class="top-right">DATE: <span class="date-val"></span></div>
+                </div>`;
+        }
+
+        function pageBodyHTML(n){
+            return `
+                <div class="header-grid">
+                    <div class="header-group">
+                        <div class="header-field"><div class="label">Style Number:</div><div class="input" contenteditable="true"></div></div>
+                        <div class="header-field"><div class="label">Style Name:</div><div class="input" contenteditable="true"></div></div>
+                        <div class="header-field"><div class="label">Description:</div><div class="input" contenteditable="true"></div></div>
+                    </div>
+                    <div class="header-group">
+                        <div class="header-field"><div class="label">Size Range:</div><div class="input" contenteditable="true"></div></div>
+                        <div class="header-field"><div class="label">Season:</div><div class="input" contenteditable="true"></div></div>
+                        <div class="header-field"><div class="label">Patternmaker:</div><div class="input" contenteditable="true"></div></div>
+                    </div>
+                </div>
+
+                <div class="content-grid" id="contentGrid-${n}">
+                    <div class="piece-cut-container">
+                        <div id="fabricContainer-${n}" class="fabricContainer"></div>
+                    </div>
+
+                    <div class="right-col">
+                        <input hidden accept="image/*" id="sketchUpload-${n}" type="file">
+                        <div class="sketch-box" id="sketchBoxParent-${n}">
+                            <div class="section-header">SKETCHES</div>
+                            <div aria-label="Sketch upload box" role="button" class="sketch-area" id="sketchBox-${n}" tabindex="0">
+                                <div class="tooltip">?<span class="tooltip-text">Click to upload a design sketch or drawing.</span></div>
+                                <div class="box-caption">Click to upload a design sketch or drawing</div>
+                            </div>
+                        </div>
+
+                        <input hidden multiple accept="image/*" id="swatchUpload-${n}" type="file">
+                        <div class="swatch-box" id="swatchBoxParent-${n}">
+                            <div class="section-header">SWATCHES</div>
+                            <div aria-label="Fabric swatches upload box" role="button" class="swatch-area" id="swatchBox-${n}" tabindex="0">
+                                <div class="tooltip">?<span class="tooltip-text">Click to upload fabric swatches (multiple allowed).</span></div>
+                                <div class="box-caption">Click to upload fabric swatches</div>
+                                <div class="swatch-images"></div>
+                            </div>
+                        </div>
+
+                        <div class="notes-box" id="notesBox-${n}">
+                            <div class="section-header">NOTES &amp; OTHER INFORMATION</div>
+                            <div class="notes-content">
+                                <div class="notes-line-field"><div class="label">TRIMS:</div><div class="line-area" contenteditable="true"></div></div>
+                                <div class="notes-line-field"><div class="label">SEAM ALLOWANCE:</div><div class="line-area" contenteditable="true"></div></div>
+                                <div class="notes-line-field"><div class="label">DIRECTIONS:</div><div class="line-area" contenteditable="true"></div></div>
+                                <div class="notes-line-field"><div class="label">OTHER:</div><div class="line-area" contenteditable="true"></div></div>
+                                <div class="notes-line-field"><div class="label">DATE:</div><div class="line-area date-copy" contenteditable="true"></div></div>
+                                <div class="notes-line-field"><div class="label">YARDAGE REQ.:</div><div class="line-area" contenteditable="true"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function createPage(){
+            const n = pageCount() + 1;
+            const page = document.createElement('div');
+            page.className = 'spm-sheet';
+            page.id = `page-${n}`;
+            page.innerHTML = pageHeaderHTML() + pageBodyHTML(n);
+            $('#pages').appendChild(page);
+
+            const dateStr = getToday();
+            $('.date-val', page).textContent = dateStr;
+            $('.date-copy', page).textContent = dateStr;
+
+            // Page 1 starts with 4 fabrics (6 rows each => 24 total)
+            if (n === 1){
+                const wrap = fabWrap(1);
+                for (let i = 0; i < 4; i++){
+                    wrap.appendChild(makeFabricSectionEl(DEFAULT_ROWS_PER_FABRIC));
+                }
+            }
+
+            setupImageUploadsFor(n);
+            setupResizeMirrors(n);
+            applyGlobalMediaToPage(n);
+
+            const nameEl = $('.company-name', page);
+            nameEl.addEventListener('input', ()=>syncCompanyNames(nameEl.textContent));
+
+            relabelFabrics();
+            enforceFirstFabricProtected();
+            renumberGlobal();
+            clampLayoutThrottled();
+            applyHeaderLabels();
+
+            return page;
+        }
+
+        // Pattern Card Fabric & rows
+        function makeFabricSectionHTML(rows){
+            let rowsHtml=''; for (let i=0;i<rows;i++){
+                rowsHtml += `<tr><td class="piece-num-td piece-num"></td>
+                <td contenteditable="true"></td>
+                <td contenteditable="true" class="cut-col"></td>
+                <td contenteditable="true" class="yield-col"></td></tr>`;
+            }
+            return `<div class="fabric-section">
+                <div class="fabric-label">Fabric 0: <span class="fabric-name" contenteditable="true">(Enter fabric type)</span></div>
+                <table class="piece-cut-table">
+                    <thead><tr><th class="piece-num-td">#</th><th style="width:50%;">PIECE</th><th class="cut-col">CUT</th><th class="yield-col">YIELD</th></tr></thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+                <div class="table-controls">
+                    <button class="add-row" type="button">+ Piece</button>
+                    <button class="del-row" type="button">– Piece</button>
+                    <button class="add-fabric-btn" type="button">+ Fabric</button>
+                    <button class="del-fabric-btn" type="button">– Fabric</button>
+                </div>
+            </div>`;
+        }
+
+        function makeFabricSectionEl(rows){
+            const wrap = document.createElement('div');
+            wrap.innerHTML = makeFabricSectionHTML(rows);
+            return wrap.firstElementChild;
+        }
+
+        function rowsOnPage(n){ return $$('.piece-cut-table tbody tr', fabWrap(n)).length; }
+        function rowsRemainingOnPage(n){ return Math.max(0, MAX_ROWS_PER_PAGE - rowsOnPage(n)); }
+        function fabricsOnPage(n){ return $$('.fabric-section', fabWrap(n)).length; }
+
+        function allFabricSectionsInOrder(){
+            const arr = [];
+            visiblePages().forEach(p=>{ $$('.fabric-section', p).forEach(sec=>arr.push(sec)); });
+            return arr;
+        }
+
+        function relabelFabrics(){
+            allFabricSectionsInOrder().forEach((sec,i)=>{
+                const labelDiv = $('.fabric-label', sec);
+                const nameSpan = $('.fabric-name', sec);
+                while (labelDiv.firstChild && labelDiv.firstChild !== nameSpan){ labelDiv.removeChild(labelDiv.firstChild); }
+                labelDiv.insertBefore(document.createTextNode(`Fabric ${i+1}: `), nameSpan);
+            });
+        }
+
+        function enforceFirstFabricProtected(){
+            allFabricSectionsInOrder().forEach((sec,i)=>{
+                const delBtn = $('.del-fabric-btn', sec);
+                if (!delBtn) return;
+                if (i===0){ delBtn.disabled = true; delBtn.title='Fabric 1 cannot be deleted.'; delBtn.dataset.protected='true'; }
+                else { delBtn.disabled=false; delBtn.title='– Fabric'; delBtn.dataset.protected='false'; }
+            });
+        }
+
+        let _renumPending=false;
+        function renumberGlobal(){
+            if (_renumPending) return;
+            _renumPending=true;
+            requestAnimationFrame(()=>{
+                let n=1;
+                allFabricSectionsInOrder().forEach(sec=>{
+                    $$('.piece-num', sec).forEach(td=>td.textContent=n++);
+                });
+                _renumPending=false;
+                updateButtonsState();
+            });
+        }
+
+        function updateButtonsState(){
+            visiblePages().forEach(page=>{
+                const pageNum = parseInt(page.id.split('-')[1]);
+                const leftover = rowsRemainingOnPage(pageNum);
+                $$('.add-row', page).forEach(btn=>{
+                    btn.disabled = leftover===0;
+                    btn.dataset.capReason = leftover===0 ? PIECES_LIMIT_ALERT : '';
+                    btn.title = btn.dataset.capReason || '';
+                });
+            });
+            enforceFirstFabricProtected();
+        }
+
+        // Pattern Card Remove pages / reindex
+        function removePage(n){
+            const p = pageEl(n); if (!p) return;
+            if (visiblePages().length===1 && (p.dataset.hidden!=='1')) return;
+            p.remove();
+            allPages().forEach((pg,i)=>{ pg.id = `page-${i+1}`; });
+            applyHeaderLabels();
+        }
+
+        // Pattern Card Delegated events
+        document.addEventListener('click',(e)=>{
+            const btn = e.target.closest && e.target.closest('button');
+            if (!btn) return;
+            if (btn.classList.contains('add-row')) addRow(btn);
+            else if (btn.classList.contains('del-row')) delRow(btn);
+            else if (btn.classList.contains('add-fabric-btn')) addFabric(btn);
+            else if (btn.classList.contains('del-fabric-btn')) delFabric(btn);
+        });
+
+        document.addEventListener('mousedown',(e)=>{
+            const btn = e.target.closest && e.target.closest('button');
+            if (!btn || !btn.disabled) return;
+            const reason = btn.dataset.capReason || btn.title || 'Limit reached.';
+            showCapTip(btn, reason);
+            alertModal(reason);
+            e.preventDefault();
+        }, {passive:false});
+
+        // Pattern Card Row/Fabric handlers
+        function addRow(btn){
+            const sec = btn.closest('.fabric-section');
+            const pageNum = parseInt(sec.closest('.spm-sheet').id.split('-')[1]);
+            const leftover = rowsRemainingOnPage(pageNum);
+            if (leftover<=0){ showCapTip(btn, PIECES_LIMIT_ALERT); alertModal(PIECES_LIMIT_ALERT); return; }
+            const tb = sec.querySelector('tbody');
+            const tr = tb.insertRow(-1);
+            tr.innerHTML = `<td class="piece-num-td piece-num"></td>
+                            <td contenteditable="true"></td>
+                            <td contenteditable="true" class="cut-col"></td>
+                            <td contenteditable="true" class="yield-col"></td>`;
+            renumberGlobal();
+            clampLayoutThrottled();
+        }
+
+        function delRow(btn){
+            const tb = btn.closest('.fabric-section').querySelector('tbody');
+            if (tb.rows.length>0){ tb.deleteRow(tb.rows.length-1); renumberGlobal(); clampLayoutThrottled(); }
+            else alertModal('No rows to delete in this fabric section.');
+        }
+
+        // Pattern Card Fabric placement rules
+        function findOrCreateDestinationPage(curPageNum){
+            if (fabricsOnPage(curPageNum) < MAX_FABRICS_PER_PAGE && rowsRemainingOnPage(curPageNum) > 0){ return curPageNum; }
+            if (pageCount() === 1){ createPage(); } // ensure Page 2 exists when needed
+            const p2 = pageEl(2);
+            if (p2 && rowsRemainingOnPage(2) > 0 && fabricsOnPage(2) < MAX_FABRICS_PER_PAGE){ return 2; }
+            for (let i=1;i<=pageCount();i++){
+                if (i===2) continue;
+                if (rowsRemainingOnPage(i) > 0 && fabricsOnPage(i) < MAX_FABRICS_PER_PAGE){ return i; }
+            }
+            createPage();
+            return pageCount();
+        }
+
+        function addFabric(btn){
+            const curSection = btn.closest('.fabric-section');
+            const curPageNum = parseInt(curSection.closest('.spm-sheet').id.split('-')[1]);
+            let destPage = findOrCreateDestinationPage(curPageNum);
+            if (fabricsOnPage(destPage) >= MAX_FABRICS_PER_PAGE || rowsRemainingOnPage(destPage) <= 0){
+                destPage = findOrCreateDestinationPage(destPage);
+            }
+            const rowsToAdd = Math.max(1, Math.min(DEFAULT_ROWS_PER_FABRIC, rowsRemainingOnPage(destPage)));
+            fabWrap(destPage).appendChild(makeFabricSectionEl(rowsToAdd));
+            relabelFabrics(); enforceFirstFabricProtected(); renumberGlobal(); clampLayoutThrottled();
+        }
+
+        function delFabric(btn){
+            const sec = btn.closest('.fabric-section');
+            const page = sec.closest('.spm-sheet');
+            const pageNum = parseInt(page.id.split('-')[1]);
+            const idx = allFabricSectionsInOrder().indexOf(sec);
+            if (idx===0){ alertModal('Fabric 1 cannot be deleted.'); return; }
+            sec.remove();
+            if (pageNum > 1 && fabricsOnPage(pageNum) === 0){ removePage(pageNum); }
+            relabelFabrics(); enforceFirstFabricProtected(); renumberGlobal(); clampLayoutThrottled();
+        }
+
+        // Pattern Card Image uploads (with global replication)
+        function downscaleImage(file, maxDim=1600){
+            return new Promise((resolve,reject)=>{
+                const img = new Image();
+                const fr = new FileReader();
+                fr.onload = e=>{ img.src = e.target.result; };
+                fr.onerror = reject; fr.readAsDataURL(file);
+                img.onload = ()=>{
+                    const {width, height} = img;
+                    const scale = Math.min(1, maxDim/Math.max(width,height));
+                    if (scale===1) return resolve(img.src);
+                    const c = document.createElement('canvas');
+                    c.width = Math.round(width*scale); c.height = Math.round(height*scale);
+                    const ctx = c.getContext('2d', {alpha:false});
+                    ctx.drawImage(img, 0,0, c.width, c.height);
+                    resolve(c.toDataURL('image/jpeg', 0.9));
+                };
+                img.onerror = reject;
+            });
+        }
+
+        function applyGlobalMediaToPage(n){
+            const sketchBox = $(`#sketchBox-${n}`), sketchParent = $(`#sketchBoxParent-${n}`);
+            const swatchBox = $(`#swatchBox-${n}`), swatchParent = $(`#swatchBoxParent-${n}`);
+            if (!sketchBox || !swatchBox) return;
+
+            if (gSketchDataURL){
+                sketchBox.innerHTML = `<div class="tooltip">?<span class="tooltip-text">Click to upload a design sketch or drawing.</span></div>`;
+                const img = new Image(); img.src = gSketchDataURL; sketchBox.appendChild(img);
+                sketchParent.classList.add('has-image');
+            }
+            if (gSwatchDataURLs && gSwatchDataURLs.length){
+                swatchParent.classList.add('has-image');
+                swatchBox.innerHTML =
+                    `<div class="tooltip">?<span class="tooltip-text">Click to upload fabric swatches (multiple allowed).</span></div>
+                    <div class="box-caption">Click to upload fabric swatches</div>
+                    <div class="swatch-images"></div>`;
+                const container = $('.swatch-images', swatchBox);
+                gSwatchDataURLs.forEach(url=>{ const img = new Image(); img.src = url; container.appendChild(img); });
+            }
+
+            const ut = getUsableTop(n);
+            if (gSketchHeight!=null && gSwatchHeight!=null){
+                const total = gSketchHeight + gSwatchHeight;
+                const ratio = total>0 ? gSketchHeight / total : 0.5;
+                const sketchH = clampHeight(Math.round(ut * ratio), ut);
+                const swatchH = clampHeight(ut - sketchH, ut);
+                setHeightsForPage(n, sketchH, swatchH, true);
+            }
+            clampLayoutThrottled();
+        }
+
+        function propagateSketch(){
+            visiblePages().forEach(p=>{
+                const n = parseInt(p.id.split('-')[1]);
+                const box = $(`#sketchBox-${n}`), parent=$(`#sketchBoxParent-${n}`);
+                if (!box || !parent) return;
+                box.innerHTML = `<div class="tooltip">?<span class="tooltip-text">Click to upload a design sketch or drawing.</span></div>`;
+                const img = new Image(); img.src = gSketchDataURL; box.appendChild(img);
+                parent.classList.add('has-image');
+            });
+            clampLayoutThrottled();
+        }
+
+        function propagateSwatches(){
+            visiblePages().forEach(p=>{
+                const n = parseInt(p.id.split('-')[1]);
+                const box = $(`#swatchBox-${n}`), parent=$(`#swatchBoxParent-${n}`);
+                if (!box || !parent) return;
+                parent.classList.add('has-image');
+                box.innerHTML =
+                    `<div class="tooltip">?<span class="tooltip-text">Click to upload fabric swatches (multiple allowed).</span></div>
+                    <div class="box-caption">Click to upload fabric swatches</div>
+                    <div class="swatch-images"></div>`;
+                const container = $('.swatch-images', box);
+                gSwatchDataURLs.forEach(url=>{ const img = new Image(); img.src = url; container.appendChild(img); });
+            });
+            clampLayoutThrottled();
+        }
+
+        function setupImageUploadsFor(n){
+            const sketchBox = $(`#sketchBox-${n}`);
+            const sketchBoxParent = $(`#sketchBoxParent-${n}`);
+            const sketchUploadInput = $(`#sketchUpload-${n}`);
+            const swatchBox = $(`#swatchBox-${n}`);
+            const swatchBoxParent = $(`#swatchBoxParent-${n}`);
+            const swatchUploadInput = $(`#swatchUpload-${n}`);
+
+            sketchBox.addEventListener('click',()=>sketchUploadInput.click());
+            sketchUploadInput.addEventListener('change', async (event)=>{
+                const file = event.target.files?.[0]; if(!file) return;
+                const dataURL = await downscaleImage(file);
+                const img = new Image(); img.onload=()=>clampLayoutThrottled(); img.src=dataURL;
+                sketchBox.innerHTML = `<div class="tooltip">?<span class="tooltip-text">Click to upload a design sketch or drawing.</span></div>`;
+                sketchBox.appendChild(img); sketchBoxParent.classList.add('has-image');
+                gSketchDataURL = dataURL; propagateSketch();
+            });
+
+            swatchBox.addEventListener('click',()=>swatchUploadInput.click());
+            swatchUploadInput.addEventListener('change', async (event)=>{
+                if (event.target.files.length===0) return;
+                swatchBoxParent.classList.add('has-image');
+                swatchBox.innerHTML =
+                    `<div class="tooltip">?<span class="tooltip-text">Click to upload fabric swatches (multiple allowed).</span></div>
+                    <div class="box-caption">Click to upload fabric swatches</div>
+                    <div class="swatch-images"></div>`;
+                const container = $('.swatch-images', swatchBox);
+                const urls = [];
+                for (const file of event.target.files){
+                    const dataURL = await downscaleImage(file);
+                    const img = new Image(); img.onload=()=>clampLayoutThrottled(); img.src=dataURL;
+                    container.appendChild(img);
+                    urls.push(dataURL);
+                }
+                gSwatchDataURLs = urls; propagateSwatches();
+            });
+        }
+
+        // Pattern Card Drag-resize mirroring
+        function getUsableTop(pageNum){
+            const page = pageEl(pageNum);
+            const topBarH = $('.top-header', page).offsetHeight;
+            const gridH   = $('.header-grid', page).offsetHeight;
+            const chrome  = 26 + 2 + HEADER_GRID_BOTTOM_MARGIN;
+            const colHeight = page.clientHeight - (topBarH + gridH + chrome);
+            return Math.max(0, colHeight - NOTES_LOCKED_PX - (2*GAP_PX));
+        }
+
+        function clampHeight(h, usableTop){
+            const maxH = Math.max(MIN_BOX_PX, usableTop - MIN_BOX_PX);
+            return Math.max(MIN_BOX_PX, Math.min(Math.round(h), maxH));
+        }
+
+        function setHeightsForPage(n, sketchH, swatchH, fromBroadcast=false){
+            const sketchParent = $(`#sketchBoxParent-${n}`);
+            const swatchParent = $(`#swatchBoxParent-${n}`);
+            if (!sketchParent || !swatchParent) return;
+            if (fromBroadcast) _mirrorBroadcasting = true;
+            sketchParent.style.height = `${sketchH}px`;
+            swatchParent.style.height = `${swatchH}px`;
+            sketchParent.style.maxHeight = 'none';
+            swatchParent.style.maxHeight = 'none';
+            if (fromBroadcast) setTimeout(()=>{ _mirrorBroadcasting=false; },0);
+        }
+
+        function broadcastHeights(sourceSketchH, sourceSwatchH){
+            gSketchHeight = sourceSketchH;
+            gSwatchHeight = sourceSwatchH;
+            visiblePages().forEach(p=>{
+                const n = parseInt(p.id.split('-')[1]);
+                const ut = getUsableTop(n);
+                const total = gSketchHeight + gSwatchHeight;
+                const ratio = total>0 ? gSketchHeight / total : 0.5;
+                const sk = clampHeight(Math.round(ut * ratio), ut);
+                const sw = clampHeight(ut - sk, ut);
+                setHeightsForPage(n, sk, sw, true);
+            });
+            clampLayoutThrottled();
+        }
+
+        function setupResizeMirrors(n){
+            const sketchParent = $(`#sketchBoxParent-${n}`);
+            const swatchParent = $(`#swatchBoxParent-${n}`);
+            if (!sketchParent || !swatchParent) return;
+
+            const ro = new ResizeObserver(entries=>{
+                if (_mirrorBroadcasting) return; // avoid echo
+                const ut = getUsableTop(n);
+                let changed = false;
+                for (const entry of entries){
+                    const el = entry.target;
+                    const h  = entry.contentRect?.height || el.getBoundingClientRect().height;
+                    if (el === sketchParent){
+                        const newSketch = clampHeight(h, ut);
+                        const newSwatch = clampHeight(ut - newSketch, ut);
+                        if (Math.abs(newSketch - (gSketchHeight ?? -1))>0.5 || Math.abs(newSwatch - (gSwatchHeight ?? -1))>0.5){
+                            setHeightsForPage(n, newSketch, newSwatch, true);
+                            broadcastHeights(newSketch, newSwatch);
+                            changed = true;
+                        }
+                    }else if (el === swatchParent){
+                        const newSwatch = clampHeight(h, ut);
+                        const newSketch = clampHeight(ut - newSwatch, ut);
+                        if (Math.abs(newSketch - (gSketchHeight ?? -1))>0.5 || Math.abs(newSwatch - (gSwatchHeight ?? -1))>0.5){
+                            setHeightsForPage(n, newSketch, newSwatch, true);
+                            broadcastHeights(newSketch, newSwatch);
+                            changed = true;
+                        }
+                    }
+                }
+                if (changed) clampLayoutThrottled();
+            });
+            ro.observe(sketchParent);
+            ro.observe(swatchParent);
+        }
+
+        // Pattern Card Company name / date sync
+        function getToday(){
+            const d = new Date();
+            const mm = String(d.getMonth()+1).padStart(2,'0');
+            const dd = String(d.getDate()).padStart(2,'0');
+            const yyyy = d.getFullYear();
+            return `${mm}/${dd}/${yyyy}`;
+        }
+
+        function syncCompanyNames(val){
+            $$('.company-name', $('#pages')).forEach(el=>{
+                if (document.activeElement !== el) el.textContent = val;
+            });
+        }
+
+        function seedDates(){
+            const dateStr = getToday();
+            $$('.date-val', $('#pages')).forEach(el=>el.textContent=dateStr);
+            $$('.date-copy', $('#pages')).forEach(el=>el.textContent=dateStr);
+        }
+
+        // Pattern Card Theme var snapshot so preview/PDF match exactly
+        const THEME_VAR_KEYS = [
+            '--sheet-bg','--sheet-fg','--border',
+            '--panel-bg','--muted-bg','--table-th-bg',
+            '--btn-bg','--btn-bg-hover','--btn-bg-active'
+        ];
+
+        function snapshotThemeVars(){
+            const src = document.getElementById('spm-wrap');
+            const cs = getComputedStyle(src);
+            const style = {};
+            THEME_VAR_KEYS.forEach(k => { style[k] = cs.getPropertyValue(k).trim(); });
+            return style;
+        }
+
+        function applyVarSnapshot(el, vars){ Object.entries(vars).forEach(([k,v]) => el.style.setProperty(k, v)); }
+
+        // Pattern Card Preview/PDF
+        function ensureLib(src){
+            return new Promise((resolve,reject)=>{
+                if (document.querySelector(`script[src="${src}"]`)) return resolve();
+                const s = document.createElement('script'); s.src=src; s.onload=resolve; s.onerror=reject; s.defer=true;
+                document.body.appendChild(s);
+            });
+        }
+
+        async function loadPdfLibs(){
+            await ensureLib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+            await ensureLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+        }
+
+        function reinforceBorders(root){
+            const sel = [
+                '.piece-cut-table th',
+                '.piece-cut-table td',
+                '.fabric-section',
+                '.piece-cut-container',
+                '.sketch-box',
+                '.swatch-box',
+                '.notes-box',
+                '.header-grid'
+            ].join(', ');
+            root.querySelectorAll(sel).forEach(el=>{
+                el.style.borderColor = 'var(--border)';
+                el.style.borderStyle = 'solid';
+                if (!el.style.borderWidth) el.style.borderWidth = '1px';
+            });
+        }
+
+        function clonePageForPreview(pageNum){
+            const src = pageEl(pageNum); if (!src) return null;
+            const vars = snapshotThemeVars();
+
+            const container = document.createElement('div');
+            container.className = 'preview-page';
+
+            const varWrap = document.createElement('div');
+            applyVarSnapshot(varWrap, vars);
+            varWrap.style.width = '816px';
+            varWrap.style.height = '1056px';
+
+            const clone = src.cloneNode(true);
+            clone.classList.add('preview-mode');
+            $$('.table-controls,.tooltip', clone).forEach(el=>el.remove());
+            $$('[contenteditable="true"]', clone).forEach(el=>el.removeAttribute('contenteditable'));
+            clone.style.width='816px'; clone.style.height='1056px'; clone.style.overflow='hidden';
+
+            reinforceBorders(clone);
+
+            varWrap.appendChild(clone);
+            container.appendChild(varWrap);
+            return container;
+        }
+
+        async function openPreview(){
+            await loadPdfLibs();
+            const host = $('#printPreviewSheetHost');
+            host.innerHTML = '';
+            for (let i=1;i<=pageCount();i++){
+                const pg = clonePageForPreview(i);
+                if (pg) host.appendChild(pg);
+            }
+            $('#printPreviewModal').style.display='flex';
+            requestAnimationFrame(scalePreviewToFit);
+        }
+
+        function scalePreviewToFit(){
+            const container = $('#previewContent');
+            const titleEl = $('h3', container);
+            const actionsEl = $('.print-preview-actions', container);
+            const host = $('#printPreviewSheetHost');
+
+            const pages = $$('.preview-page', host).length || 1;
+            const targetW = 816 + 30;
+            const targetH = (1056 * pages) + (30 * (pages-1)) + 30;
+
+            const availW = container.clientWidth - 2;
+            const usedH = (titleEl?titleEl.offsetHeight:0) + (actionsEl?actionsEl.offsetHeight:0) + 30;
+            const availH = Math.max(200, innerHeight - usedH - 30);
+
+            const scale = Math.min(availW/targetW, availH/targetH, 1);
+            host.style.transform = `scale(${scale})`;
+            host.style.transformOrigin='top left';
+            host.style.width = `${targetW}px`;
+            host.style.height= `${targetH}px`;
+        }
+
+        function closePreview(){ $('#printPreviewModal').style.display='none'; }
+
+        addEventListener('resize', ()=>{ if ($('#printPreviewModal').style.display==='flex') scalePreviewToFit(); }, {passive:true});
+
+        async function renderPageToCanvas(pageNum){
+            const src = pageEl(pageNum); if (!src) return null;
+            const vars = snapshotThemeVars();
+
+            const offscreen = document.createElement('div');
+            offscreen.style.position='fixed'; offscreen.style.left='-99999px'; offscreen.style.top='0';
+
+            const varWrap = document.createElement('div');
+            applyVarSnapshot(varWrap, vars);
+            varWrap.style.width='816px';
+            varWrap.style.height='1056px';
+
+            const clone = src.cloneNode(true);
+            clone.classList.add('preview-mode');
+            $$('.table-controls,.tooltip', clone).forEach(el=>el.remove());
+            $$('[contenteditable="true"]', clone).forEach(el=>el.removeAttribute('contenteditable'));
+            clone.style.width='816px'; clone.style.height='1056px'; clone.style.overflow='hidden';
+
+            reinforceBorders(clone);
+
+            varWrap.appendChild(clone);
+            offscreen.appendChild(varWrap);
+            document.body.appendChild(offscreen);
+
+            const canvas = await window.html2canvas(varWrap, {
+                scale: 2, logging: false, useCORS: true,
+                width: 816, height: 1056, windowWidth: 816, windowHeight: 1056,
+                backgroundColor: null
+            });
+
+            document.body.removeChild(offscreen);
+            return canvas;
+        }
+
+        async function generatePDF(filename='PatternCard.pdf'){
+            await loadPdfLibs();
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('p','pt','letter');
+            const pageW = pdf.internal.pageSize.getWidth();
+            const pageH = pdf.internal.pageSize.getHeight();
+
+            for (let i=1;i<=pageCount();i++){
+                if (i>1) pdf.addPage('letter','p');
+                const canv = await renderPageToCanvas(i);
+                if (!canv) continue;
+                const imgData = canv.toDataURL('image/jpeg',0.95);
+                pdf.addImage(imgData,'JPEG',0,0,pageW,pageH);
+            }
+            pdf.save(filename);
+        }
+
+        // Pattern Card Layout
+        function clampRightColumn(pageNum){
+            const sketchBox = $(`#sketchBoxParent-${pageNum}`);
+            const swatchBox = $(`#swatchBoxParent-${pageNum}`);
+            const notesBox  = $(`#notesBox-${pageNum}`);
+            if (!sketchBox || !swatchBox || !notesBox) return;
+
+            notesBox.style.height    = NOTES_LOCKED_PX + 'px';
+            notesBox.style.minHeight = NOTES_LOCKED_PX + 'px';
+            notesBox.style.maxHeight = NOTES_LOCKED_PX + 'px';
+            notesBox.style.flex      = `0 0 ${NOTES_LOCKED_PX}px`;
+
+            const ut = getUsableTop(pageNum);
+
+            if (gSketchHeight==null || gSwatchHeight==null){
+                const half = Math.max(MIN_BOX_PX, Math.floor(ut/2));
+                setHeightsForPage(pageNum, half, ut - half, true);
+            }else{
+                const total = gSketchHeight + gSwatchHeight;
+                const ratio = total>0 ? gSketchHeight/total : 0.5;
+                const sk = clampHeight(Math.round(ut*ratio), ut);
+                const sw = clampHeight(ut - sk, ut);
+                setHeightsForPage(pageNum, sk, sw, true);
+            }
+        }
+
+        function expandRowsToBottom(pageNum){
+            const container = fabWrap(pageNum); // .fabricContainer
+            if (!container) return;
+
+            // Available interior height of the fabric column
+            const available = container.clientHeight;
+
+            // Total current content height (sum of fabric sections + gaps)
+            const sections = $$('.fabric-section', container);
+            let content = 0;
+            sections.forEach(sec => content += sec.offsetHeight);
+
+            const gap = parseFloat(getComputedStyle(container).gap || '0');
+            content += Math.max(0, (sections.length - 1) * gap);
+
+            const extra = Math.floor(available - content);
+
+            // Distribute extra space across all rows
+            const totalRows = $$('.piece-cut-table tbody tr', container).length || 0;
+
+            // Base vertical padding per cell is 2px (top+bottom each 2px via CSS var)
+            let perSidePad = 2; // px
+            if (extra > 0 && totalRows > 0){
+                // Increasing vertical padding increases row height by 2 * delta
+                perSidePad = 2 + (extra / (totalRows * 2));
+            }
+
+            // Apply per-page CSS variable so only this page adjusts
+            pageEl(pageNum).style.setProperty('--row-pad-vert', `${perSidePad}px`);
+        }
+
+        function clampPage(pageNum){
+            const page = pageEl(pageNum); if (!page) return;
+            const contentGrid = $(`#contentGrid-${pageNum}`);
+            const topBarH = $('.top-header', page).offsetHeight;
+            const gridH   = $('.header-grid', page).offsetHeight;
+            const chrome  = 26 + 2 + HEADER_GRID_BOTTOM_MARGIN;
+            const h = page.clientHeight - (topBarH + gridH + chrome);
+            contentGrid.style.height = Math.max(0,h)+'px';
+
+            clampRightColumn(pageNum);
+            expandRowsToBottom(pageNum); // <= ensure rows stretch to the bottom
+        }
+
+        let clampRAF=null;
+        function clampLayoutThrottled(){
+            if (clampRAF) return;
+            clampRAF = requestAnimationFrame(()=>{
+                visiblePages().forEach(p=>clampPage(parseInt(p.id.split('-')[1])));
+                clampRAF=null;
+            });
+        }
+
+        addEventListener('resize', clampLayoutThrottled, {passive:true});
+
+        // Pattern Card Tips / Alerts
+        let capTipEl=null, capTipTimer=null;
+        function showCapTip(target,message){
+            if (!target) return;
+            if (capTipEl) capTipEl.remove();
+            if (capTipTimer) { clearTimeout(capTipTimer); capTipTimer=null; }
+            capTipEl = document.createElement('div');
+            capTipEl.className='cap-tip'; capTipEl.textContent=message;
+            document.body.appendChild(capTipEl);
+            const r = target.getBoundingClientRect(), tr = capTipEl.getBoundingClientRect();
+            const top = Math.max(8, r.top - tr.height - 10);
+            const left = Math.min(innerWidth - tr.width - 8, Math.max(8, r.left + (r.width - tr.width)/2));
+            capTipEl.style.top = `${top}px`; capTipEl.style.left = `${left}px`;
+            requestAnimationFrame(()=> capTipEl.classList.add('show'));
+            capTipTimer = setTimeout(()=>{ capTipEl.classList.remove('show'); setTimeout(()=>capTipEl?.remove(),160); capTipEl=null; }, 2200);
+        }
+
+        function alertModal(msg){
+            const m = document.createElement('div');
+            m.className='print-preview-modal';
+            m.innerHTML = `<div class="print-preview-content" style="text-align:center; max-width:420px;">
+                    <p style="margin-bottom:20px; font-weight:bold;">${msg}</p>
+                    <button class="print-preview-close" style="position:static;margin-top:0px; width:120px; height:auto; padding:8px 10px; border-radius:4px; background:#2F6FAB; color:white;">OK</button>
+                </div>`;
+            document.body.appendChild(m);
+            m.style.display='flex';
+            $('.print-preview-close', m).addEventListener('click',()=>m.remove(), {once:true});
+        }
+
+        // Pattern Card Theme Picker
+        function setTheme(theme){
+            const wrap = document.getElementById('spm-wrap');
+            if (!wrap) return;
+            wrap.setAttribute('data-theme', theme);
+            localStorage.setItem('spm_theme', theme);
+            $$('.theme-swatch').forEach(b=>b.setAttribute('aria-current', String(b.dataset.theme===theme)));
+        }
+
+        function setupThemePicker(){
+            const saved = localStorage.getItem('spm_theme');
+            const initial = saved || 'bw';
+            setTheme(initial);
+            $$('.theme-swatch').forEach(btn=>{
+                btn.addEventListener('click', ()=>setTheme(btn.dataset.theme));
+                btn.addEventListener('keydown', (e)=>{ if (e.key==='Enter' || e.key===' ') { e.preventDefault(); setTheme(btn.dataset.theme);} });
+            });
+        }
+
+        // Pattern Card Init
+        function initPatternCard(){
+            createPage(); // page-1
+            seedDates();
+
+            const firstName = $('.company-name', pageEl(1));
+            firstName.addEventListener('input', ()=>syncCompanyNames(firstName.textContent));
+
+            $('#btn-preview').addEventListener('click', openPreview, {passive:true});
+            $('#btn-pdf').addEventListener('click', ()=>generatePDF(), {passive:true});
+            $('#printPreviewClose').addEventListener('click', closePreview, {passive:true});
+            $('#closePreview').addEventListener('click', closePreview, {passive:true});
+            $('#downloadPDF').addEventListener('click', ()=>generatePDF(), {passive:true});
+
+            applyHeaderLabels();
+            relabelFabrics();
+            enforceFirstFabricProtected();
+            renumberGlobal();
+            clampLayoutThrottled();
+
+            const ro = new ResizeObserver(clampLayoutThrottled);
+            ro.observe($('#pages'));
+            ro.observe(document.body);
+
+            setupThemePicker();
+        }
+
+        // Authentication System
+        const Auth = {
+            isLoggedIn: function() {
+                return localStorage.getItem('user') !== null;
+            },
+            
+            getCurrentUser: function() {
+                const user = localStorage.getItem('user');
+                return user ? JSON.parse(user) : null;
+            },
+            
+            login: function(email, password) {
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                const user = users.find(u => u.email === email && u.password === password);
+                
+                if (user) {
+                    const { password, ...userWithoutPassword } = user;
+                    localStorage.setItem('user', JSON.stringify(userWithoutPassword));
+                    return true;
+                }
+                return false;
+            },
+            
+            signup: function(userData) {
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                
+                if (users.find(u => u.email === userData.email)) {
+                    return false;
+                }
+                
+                users.push(userData);
+                localStorage.setItem('users', JSON.stringify(users));
+                
+                const { password, ...userWithoutPassword } = userData;
+                localStorage.setItem('user', JSON.stringify(userWithoutPassword));
+                
+                return true;
+            },
+            
+            logout: function() {
+                localStorage.removeItem('user');
+            }
+        };
+
+        // Navigation System
+        const Navigation = {
+            updateNavigation: function() {
+                const isLoggedIn = Auth.isLoggedIn();
+                const publicNav = document.getElementById('public-nav');
+                const authenticatedNav = document.getElementById('authenticated-nav');
+                const publicActions = document.getElementById('public-actions');
+                const authenticatedActions = document.getElementById('authenticated-actions');
+                const sidebar = document.getElementById('order-requests-sidebar');
+                
+                if (isLoggedIn) {
+                    publicNav.style.display = 'none';
+                    authenticatedNav.style.display = 'flex';
+                    publicActions.style.display = 'none';
+                    authenticatedActions.style.display = 'flex';
+                    sidebar.style.display = 'block';
+                    
+                    const user = Auth.getCurrentUser();
+                    if (user) {
+                        document.getElementById('my-profile-link').innerHTML = `
+                            <i class="fas fa-user-circle"></i> ${user.firstName} ${user.lastName}
+                            <i class="fas fa-chevron-down" style="font-size: 0.8rem;"></i>
+                        `;
+                    }
+                } else {
+                    publicNav.style.display = 'flex';
+                    authenticatedNav.style.display = 'none';
+                    publicActions.style.display = 'flex';
+                    authenticatedActions.style.display = 'none';
+                    sidebar.style.display = 'none';
+                }
+            },
+            
+            init: function() {
+                this.updateNavigation();
+                
+                document.querySelectorAll('.nav-link, .dropdown-item, .sidebar-link').forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const pageId = this.getAttribute('data-page');
+                        if (pageId) {
+                            PageSystem.showPage(pageId);
+                            
+                            document.querySelectorAll('.sidebar-link').forEach(item => {
+                                item.classList.remove('active');
+                            });
+                            if (this.classList.contains('sidebar-link')) {
+                                this.classList.add('active');
+                            }
+                        }
+                    });
+                });
+                
+                document.getElementById('header-login-btn').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    PageSystem.showPage('login');
+                });
+                
+                document.getElementById('header-signup-btn').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    PageSystem.showPage('signup');
+                });
+                
+                document.getElementById('logout-btn').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    Auth.logout();
+                    Navigation.updateNavigation();
+                    PageSystem.showPage('login');
+                    showCustomAlert('You have been logged out successfully.');
+                });
+            }
+        };
+
+        // Page System
+        const PageSystem = {
+            showPage: function(pageId) {
+                document.querySelectorAll('.page-content').forEach(page => {
+                    page.classList.remove('active');
+                });
+                
+                const protectedPages = [
+                    'dashboard', 'fabric-library', 'trims-library', 'sketch-library', 'crm', 
+                    'order-requests', 'pattern-card-design', 'pattern-request',
+                    'marker-request', 'grading-request', 'digitizing-request',
+                    'alterations-request', 'printing-request', 'view-all-requests',
+                    'my-profile', 'notifications', 'settings', 'contacts',
+                    'add-contact'
+                ];
+                
+                if (protectedPages.includes(pageId) && !Auth.isLoggedIn()) {
+                    this.showPage('login');
+                    showCustomAlert('Please log in to access this page.');
+                    return;
+                }
+                
+                const targetPage = document.getElementById(pageId);
+                if (targetPage) {
+                    targetPage.classList.add('active');
+                    
+                    history.pushState({page: pageId}, '', `#${pageId}`);
+                    
+                    window.scrollTo({top: 0, behavior: 'smooth'});
+                }
+                
+                if (['pattern-card-design', 'pattern-request', 'marker-request', 
+                     'grading-request', 'digitizing-request', 'alterations-request', 
+                     'printing-request'].includes(pageId)) {
+                    document.querySelectorAll('.sidebar-link').forEach(item => {
+                        item.classList.remove('active');
+                        if (item.getAttribute('data-page') === pageId) {
+                            item.classList.add('active');
+                        }
+                    });
+                }
+                
+                if (pageId === 'pattern-card-design') {
+                    setTimeout(() => {
+                        if (pageCount() === 0) {
+                            initPatternCard();
+                        }
+                    }, 100);
+                }
+            },
+            
+            init: function() {
+                window.addEventListener('popstate', (e) => {
+                    if (e.state && e.state.page) {
+                        this.showPage(e.state.page);
+                    }
+                });
+                
+                if (window.location.hash) {
+                    const pageId = window.location.hash.substring(1);
+                    this.showPage(pageId);
+                } else {
+                    if (Auth.isLoggedIn()) {
+                        this.showPage('dashboard');
+                    } else {
+                        this.showPage('login');
+                    }
+                }
+            }
+        };
+
+        // Custom alert system
+        function showCustomAlert(message, type = 'info') {
+            const existingAlert = document.getElementById('custom-alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+            
+            const alert = document.createElement('div');
+            alert.id = 'custom-alert';
+            alert.className = 'custom-alert';
+            alert.innerHTML = `
+                <div class="custom-alert-content">
+                    <div class="custom-alert-message">${message}</div>
+                    <button class="custom-alert-ok">OK</button>
+                </div>
+            `;
+            
+            alert.querySelector('.custom-alert-ok').addEventListener('click', function() {
+                alert.remove();
+            });
+            
+            alert.addEventListener('click', function(e) {
+                if (e.target === alert) {
+                    alert.remove();
+                }
+            });
+            
+            document.body.appendChild(alert);
+            
+            setTimeout(() => {
+                if (document.getElementById('custom-alert')) {
+                    document.getElementById('custom-alert').remove();
+                }
+            }, 5000);
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            Navigation.init();
+            PageSystem.init();
+            
+            // Login form
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+                
+                if (!email || !password) {
+                    showCustomAlert('Please fill in all fields.');
+                    return;
+                }
+                
+                if (Auth.login(email, password)) {
+                    Navigation.updateNavigation();
+                    PageSystem.showPage('dashboard');
+                    showCustomAlert('Welcome back! You have been logged in successfully.');
+                } else {
+                    showCustomAlert('Invalid email or password. Please try again.');
+                }
+            });
+            
+            // Back to dashboard button
+            document.getElementById('back-to-dashboard').addEventListener('click', function(e) {
+                e.preventDefault();
+                PageSystem.showPage('dashboard');
+            });
+            
+            // Initialize pattern card when the pattern card page is shown
+            document.addEventListener('click', function(e) {
+                if (e.target.matches('[data-page="pattern-card-design"]')) {
+                    setTimeout(() => {
+                        if (pageCount() === 0) {
+                            initPatternCard();
+                        }
+                    }, 100);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
